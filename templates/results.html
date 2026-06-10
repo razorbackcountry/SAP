@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Results — SAP SOD Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">SOD Analysis Results</h1>
+    <p class="text-muted mb-0">{{ total_users }} users analyzed &middot; {{ users_with_conflicts }} users with conflicts</p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if total_conflicts > 0 %}
+    <a href="{{ url_for('download_results') }}" class="btn btn-outline-success">
+      <i class="bi bi-download me-1"></i>Export CSV
+    </a>
+    {% endif %}
+    <form action="{{ url_for('run_analysis') }}" method="post">
+      <button type="submit" class="btn btn-outline-primary">
+        <i class="bi bi-arrow-repeat me-1"></i>Re-run Analysis
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 bg-light">
+      <div class="card-body py-3">
+        <div class="fs-2 fw-bold {% if total_conflicts > 0 %}text-danger{% else %}text-success{% endif %}">
+          {{ total_conflicts }}
+        </div>
+        <div class="small text-muted">Total Conflicts</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 bg-danger bg-opacity-10">
+      <div class="card-body py-3">
+        <div class="fs-2 fw-bold text-danger">{{ high_count }}</div>
+        <div class="small text-muted">High Risk</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 bg-warning bg-opacity-10">
+      <div class="card-body py-3">
+        <div class="fs-2 fw-bold text-warning">{{ medium_count }}</div>
+        <div class="small text-muted">Medium Risk</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center border-0 bg-success bg-opacity-10">
+      <div class="card-body py-3">
+        <div class="fs-2 fw-bold text-success">{{ low_count }}</div>
+        <div class="small text-muted">Low Risk</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if total_conflicts == 0 %}
+<div class="card border-success">
+  <div class="card-body text-center py-5">
+    <i class="bi bi-shield-check text-success" style="font-size:3rem"></i>
+    <h4 class="mt-3 text-success">No SOD Conflicts Detected</h4>
+    <p class="text-muted">All users passed the Separation of Duties analysis.</p>
+  </div>
+</div>
+{% else %}
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="row g-2 align-items-center">
+      <div class="col-sm-5 col-md-4">
+        <input type="text" id="resultSearch" class="form-control form-control-sm"
+               placeholder="Search user, T-code, rule...">
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <select id="riskFilter" class="form-select form-select-sm">
+          <option value="">All Risk Levels</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <select id="userFilter" class="form-select form-select-sm">
+          <option value="">All Users</option>
+          {% for u in users_list %}
+          <option value="{{ u }}">{{ u }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 text-end">
+        <span class="text-muted small" id="visibleCount">{{ total_conflicts }} conflicts</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Results Table -->
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0" id="resultsTable">
+        <thead class="table-dark">
+          <tr>
+            <th>User</th>
+            <th style="width:90px">Risk</th>
+            <th style="width:90px">T-Code 1</th>
+            <th>Role(s) 1</th>
+            <th style="width:90px">T-Code 2</th>
+            <th>Role(s) 2</th>
+            <th>Rule</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in conflicts %}
+          <tr class="conflict-row {% if c.Risk_Level == 'High' %}table-danger-soft{% elif c.Risk_Level == 'Medium' %}table-warning-soft{% endif %}">
+            <td class="font-monospace fw-semibold">{{ c.User }}</td>
+            <td>
+              {% if c.Risk_Level == 'High' %}
+                <span class="badge bg-danger">High</span>
+              {% elif c.Risk_Level == 'Medium' %}
+                <span class="badge bg-warning text-dark">Medium</span>
+              {% else %}
+                <span class="badge bg-success">Low</span>
+              {% endif %}
+            </td>
+            <td><span class="badge bg-dark font-monospace">{{ c.Transaction_1 }}</span></td>
+            <td class="small text-muted">{{ c.Role_1 }}</td>
+            <td><span class="badge bg-dark font-monospace">{{ c.Transaction_2 }}</span></td>
+            <td class="small text-muted">{{ c.Role_2 }}</td>
+            <td class="small fw-semibold">{{ c.Rule_Name }}</td>
+            <td class="small text-muted">{{ c.Description }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterResults() {
+  const search = document.getElementById('resultSearch').value.toLowerCase();
+  const risk = document.getElementById('riskFilter').value;
+  const user = document.getElementById('userFilter').value.toLowerCase();
+  const rows = document.querySelectorAll('.conflict-row');
+  let visible = 0;
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const riskCell = row.cells[1].textContent.trim();
+    const userCell = row.cells[0].textContent.trim().toLowerCase();
+    const show = (!search || text.includes(search))
+      && (!risk || riskCell === risk)
+      && (!user || userCell === user);
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('visibleCount').textContent = visible + ' conflicts';
+}
+const rs = document.getElementById('resultSearch');
+const rf = document.getElementById('riskFilter');
+const uf = document.getElementById('userFilter');
+if (rs) rs.addEventListener('input', filterResults);
+if (rf) rf.addEventListener('change', filterResults);
+if (uf) uf.addEventListener('change', filterResults);
+</script>
+{% endblock %}

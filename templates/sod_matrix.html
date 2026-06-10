@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}SOD Matrix — SAP SOD Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">SOD Rules Matrix</h1>
+    <p class="text-muted mb-0">
+      <span class="badge bg-primary me-1">{{ builtin_count }} Built-in</span>
+      {% if custom_count > 0 %}
+      <span class="badge bg-info me-1">{{ custom_count }} Custom</span>
+      {% endif %}
+      {{ rules | length }} total rules
+    </p>
+  </div>
+  <div class="d-flex gap-2">
+    {% if custom_count > 0 %}
+    <form action="{{ url_for('remove_custom_rules') }}" method="post"
+          onsubmit="return confirm('Remove custom rules and revert to built-in only?')">
+      <button type="submit" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-trash me-1"></i>Remove Custom Rules
+      </button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('upload_rules') }}" class="btn btn-sm btn-outline-primary">
+      <i class="bi bi-plus-lg me-1"></i>Add Custom Rules
+    </a>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-3">
+  <div class="card-body py-2">
+    <div class="row g-2 align-items-center">
+      <div class="col-sm-6 col-md-4">
+        <input type="text" id="ruleSearch" class="form-control form-control-sm"
+               placeholder="Search T-code, rule name, description...">
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <select id="riskFilter" class="form-select form-select-sm">
+          <option value="">All Risk Levels</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+      </div>
+      <div class="col-sm-4 col-md-3">
+        <select id="sourceFilter" class="form-select form-select-sm">
+          <option value="">All Sources</option>
+          <option value="Built-in">Built-in</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div class="col-md-2 text-end">
+        <span class="text-muted small" id="visibleCount">{{ rules | length }} rules</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Rules Table -->
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover table-sm mb-0" id="rulesTable">
+        <thead class="table-dark">
+          <tr>
+            <th style="width:90px">Rule ID</th>
+            <th>Rule Name</th>
+            <th style="width:100px">T-Code 1</th>
+            <th style="width:100px">T-Code 2</th>
+            <th style="width:90px">Risk</th>
+            <th>Description</th>
+            <th style="width:90px">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for rule in rules %}
+          <tr class="rule-row">
+            <td class="font-monospace small">{{ rule.Rule_ID }}</td>
+            <td class="fw-semibold small">{{ rule.Rule_Name }}</td>
+            <td><span class="badge bg-secondary font-monospace">{{ rule.Transaction_1 }}</span></td>
+            <td><span class="badge bg-secondary font-monospace">{{ rule.Transaction_2 }}</span></td>
+            <td>
+              {% if rule.Risk_Level == 'High' %}
+                <span class="badge bg-danger">High</span>
+              {% elif rule.Risk_Level == 'Medium' %}
+                <span class="badge bg-warning text-dark">Medium</span>
+              {% else %}
+                <span class="badge bg-success">Low</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ rule.Description }}</td>
+            <td>
+              {% if rule.Source == 'Custom' %}
+                <span class="badge bg-info text-dark">Custom</span>
+              {% else %}
+                <span class="badge bg-light text-dark border">Built-in</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterRules() {
+  const search = document.getElementById('ruleSearch').value.toLowerCase();
+  const risk = document.getElementById('riskFilter').value;
+  const source = document.getElementById('sourceFilter').value;
+  const rows = document.querySelectorAll('.rule-row');
+  let visible = 0;
+  rows.forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const riskCell = row.cells[4].textContent.trim();
+    const sourceCell = row.cells[6].textContent.trim();
+    const show = (!search || text.includes(search))
+      && (!risk || riskCell === risk)
+      && (!source || sourceCell === source);
+    row.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('visibleCount').textContent = visible + ' rules';
+}
+document.getElementById('ruleSearch').addEventListener('input', filterRules);
+document.getElementById('riskFilter').addEventListener('change', filterRules);
+document.getElementById('sourceFilter').addEventListener('change', filterRules);
+</script>
+{% endblock %}

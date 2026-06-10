@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Import Roles — SAP SOD Analyzer{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h3 mb-1 fw-bold">Import Security Roles</h1>
+    <p class="text-muted mb-0">Upload a CSV file containing user-role-transaction assignments</p>
+  </div>
+  {% if current_filename %}
+  <span class="badge bg-success fs-6 px-3 py-2">
+    <i class="bi bi-check-circle me-1"></i>{{ current_filename }}
+  </span>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <!-- Upload Form -->
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-cloud-upload me-2"></i>Upload Roles CSV</h5>
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data" id="uploadForm">
+          <div class="upload-zone" id="dropZone">
+            <i class="bi bi-file-earmark-spreadsheet fs-1 text-muted mb-3 d-block"></i>
+            <p class="mb-1 fw-semibold">Drag &amp; drop your CSV file here</p>
+            <p class="text-muted small mb-3">or click to browse</p>
+            <input type="file" name="file" id="fileInput" accept=".csv,.xlsx,.xls" class="d-none">
+            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('fileInput').click()">
+              <i class="bi bi-folder2-open me-2"></i>Choose File
+            </button>
+            <p class="text-muted small mt-3 mb-0" id="fileName">No file selected</p>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 mt-3" id="uploadBtn" disabled>
+            <i class="bi bi-upload me-2"></i>Upload &amp; Import
+          </button>
+        </form>
+
+        <div class="mt-3">
+          <a href="{{ url_for('download_sample_roles') }}" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-download me-1"></i>Download Sample CSV
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Format Guide -->
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Expected CSV Format</h5>
+      </div>
+      <div class="card-body">
+        <p class="text-muted small mb-3">
+          Your CSV must include three columns. Column names are detected automatically (case-insensitive):
+        </p>
+        <table class="table table-sm table-bordered mb-3">
+          <thead class="table-light">
+            <tr>
+              <th>Standard Name</th>
+              <th>Accepted Aliases</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            <tr>
+              <td><strong>User</strong></td>
+              <td>Username, UserID, User ID, Employee</td>
+            </tr>
+            <tr>
+              <td><strong>Role</strong></td>
+              <td>RoleName, Profile, Authorization Profile</td>
+            </tr>
+            <tr>
+              <td><strong>Transaction</strong></td>
+              <td>TCode, T-Code, Transaction Code, Auth Object</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p class="text-muted small fw-semibold mb-1">Example:</p>
+        <pre class="bg-light p-2 rounded small mb-0">User,Role,Transaction
+JSMITH,Z_FI_AP_CLERK,FB60
+JSMITH,Z_FI_PAYMENT,F110
+MJONES,Z_MM_BUYER,ME21N
+MJONES,Z_MM_GR,MIGO</pre>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Table -->
+{% if preview_data %}
+<div class="card mt-4">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0"><i class="bi bi-table me-2"></i>Data Preview <span class="badge bg-secondary ms-2">First 20 rows</span></h5>
+    <span class="text-muted small">File: <strong>{{ current_filename }}</strong></span>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-sm table-striped table-hover mb-0">
+        <thead class="table-dark">
+          <tr>
+            {% for col in preview_cols %}
+            <th>{{ col }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in preview_data %}
+          <tr>
+            {% for col in preview_cols %}
+            <td>{{ row[col] }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

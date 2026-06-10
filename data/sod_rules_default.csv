@@ -1,0 +1,33 @@
+Rule_ID,Rule_Name,Transaction_1,Transaction_2,Risk_Level,Description
+SOD001,Vendor Invoice vs Payment Run,FB60,F110,High,User can create vendor invoices and also run payment — risk of fraudulent payment
+SOD002,Journal Entry vs Payment Run,FB50,F110,High,User can post journal entries and run payment — risk of manipulating payables and paying them
+SOD003,Create Vendor vs Payment Run,XK01,F110,High,User can create new vendors and also execute payment runs — ghost vendor fraud risk
+SOD004,Create Vendor vs Payment Run (FK01),FK01,F110,High,User can create vendors in FI and also execute payment runs — ghost vendor fraud risk
+SOD005,Vendor Invoice vs Manual Payment,FB60,F-53,High,User can enter vendor invoices and post manual outgoing payments
+SOD006,Create Customer vs Post Journal,XD01,FB50,Medium,User can create customers and post journal entries — risk of fictitious revenue
+SOD007,Create Customer vs Post Journal (FD01),FD01,FB50,Medium,User can create customers in FI and post journal entries — fictitious billing risk
+SOD008,Purchase Order vs Goods Receipt,ME21N,MIGO,High,User can create purchase orders and confirm goods receipt — no segregation in procurement
+SOD009,Purchase Order vs Invoice Verification,ME21N,MIRO,High,User can create POs and verify incoming invoices — full P2P cycle without control
+SOD010,Goods Receipt vs Invoice Verification,MIGO,MIRO,Medium,User can receive goods and process vendor invoices — risk of inflated invoices
+SOD011,Create PO vs Goods Receipt vs Invoice,ME21N,MIRO,High,Combination allowing complete P2P cycle — highest procurement fraud risk
+SOD012,User Admin vs Business Transactions,SU01,FB50,High,System administrator can create users and also post financial transactions
+SOD013,User Admin vs Payment Run,SU01,F110,High,User administrator can manage accounts and run payment — extreme fraud risk
+SOD014,User Admin vs Purchase Order,SU01,ME21N,High,User administrator can create accounts and also create purchase orders
+SOD015,ABAP Development vs Production Access,SE38,FB50,High,Developer can write ABAP programs and post financial transactions — audit risk
+SOD016,ABAP Development vs Payment,SE38,F110,High,Developer has access to ABAP workbench and payment runs — potential for code manipulation
+SOD017,Workbench vs Financial Posting,SE80,FB50,High,Developer workbench access combined with financial posting ability
+SOD018,Vendor Master Change vs Payment,XK02,F110,High,User can modify vendor bank details and run payments — account takeover risk
+SOD019,Vendor Master Change vs Payment (FK02),FK02,F110,High,User can modify FI vendor records and execute payment runs
+SOD020,Customer Master Change vs Revenue,XD02,VF01,Medium,User can change customer master and create billing documents — revenue manipulation
+SOD021,Pricing Condition vs Billing,VK11,VF01,Medium,User can create pricing conditions and generate customer invoices
+SOD022,Delivery Create vs Billing,VL01N,VF01,Medium,User can create deliveries and generate billing — order-to-cash without control
+SOD023,Asset Acquisition vs Asset Disposal,F-90,ABAON,Medium,User can acquire and retire fixed assets — asset manipulation risk
+SOD024,Asset Acquisition vs Depreciation,F-90,AFAB,Low,User can post asset acquisitions and run depreciation — asset value risk
+SOD025,Bank Reconciliation vs Journal Entry,FF67,FB50,High,User can perform bank reconciliation and post journal entries — concealment risk
+SOD026,Cost Center Create vs Actual Posting,KS01,KB11N,Low,User can create cost centers and post actuals — minor cost allocation risk
+SOD027,Material Master Create vs PO,MM01,ME21N,Medium,User can create material masters and purchase orders — fictitious material ordering
+SOD028,Inventory Adjustment vs Goods Receipt,MI07,MIGO,Medium,User can adjust inventory and post goods receipts — inventory fraud risk
+SOD029,Payroll Maintain vs Payroll Run,PU01,PC00_M99_CALC,High,User can maintain payroll data and execute payroll run — ghost employee risk
+SOD030,HR Master Data vs Payroll Run,PA30,PC00_M99_CALC,High,User can change HR master data and run payroll — salary manipulation risk
+SOD031,Tax Code Create vs Vendor Invoice,FTXP,FB60,Medium,User can create tax codes and post vendor invoices — tax manipulation risk
+SOD032,Profit Center Create vs Actual Posting,KE51,FB50,Low,User can create profit centers and post actuals — profit center misallocation
